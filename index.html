@@ -38,6 +38,9 @@ p{margin:0 0 12px;max-width:70ch}
 .pipe text{font:600 13px "Libre Franklin",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .pipe .n{font-weight:400;fill:var(--soft)}
 .note{font-size:14px;color:var(--soft);margin-top:8px}
+.shot{margin:28px 0 0}
+.shot img{display:block;width:100%;min-width:760px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.shot figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:80ch}
 .rule{border-top:1px solid var(--line)}
 .steps{display:grid;gap:0}
 .step{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(0,1fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
@@ -80,6 +83,10 @@ footer{font-size:14px;color:var(--soft)}
     </div>
     <div class="scroll"><div class="pipe" id="pipe" role="img" aria-label="Diagrama de la transformación: la rama del CSV y la rama de la URL se unen, se ordenan y se copian a dos destinos"></div></div>
     <p class="note">La transformación completa. Los números en las flechas son las filas que pasan por cada salto, tomadas del log de ejecución.</p>
+    <figure class="shot">
+      <div class="scroll"><img src="spoon.png" width="1459" height="423" alt="Captura de Spoon con la transformación TrabajoFinal ejecutada: todos los pasos con tilde verde, la rama del CSV arriba, la de la URL abajo, y Ordenar filas copiando a Salida Fichero de Texto y Salida Tabla"></div>
+      <figcaption>Así se ve en Spoon después de ejecutarla: todos los pasos con tilde verde. La cruz roja en Filtrar filas no es un error, marca el camino de las filas que <b>no</b> cumplen la condición (las que no empiezan con <code>#</code>). Los íconos de hoja doble después de Ordenar filas indican <b>Copiar</b>.</figcaption>
+    </figure>
   </div>
 </header>
 
