@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ETL Colesterol y Triglicéridos</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -229,3 +234,5 @@ const lane=(y,t,c)=>`<text x="10" y="${y}" class="n" style="fill:${col(c)};font-
 document.getElementById('pipe').innerHTML=`<svg viewBox="0 0 1000 370" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>${lane(18,'Rama CSV: 320 pacientes con patología','teal')}${lane(188,'Rama URL: 51 pacientes control','claret')}${E.map(edge).join('')}${N.map(node).join('')}<text x="840" y="190" class="n" text-anchor="middle">Copiar: 742 = 371 × 2</text></svg>`;
 }
 </script>
+
+</html>
