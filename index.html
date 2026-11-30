@@ -1,0 +1,231 @@
+<title>ETL Colesterol y Triglicéridos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical write-up shared with classmates
+   IDEA a newspaper graphics-desk explainer of one data pipeline
+   PICTURE the PDI transformation drawn as two lanes merging, with row counts on every hop
+   COLOUR pale pink ground, near-black ink, teal (CSV branch), claret (URL branch)
+   TYPE Libre Franklin 800 for heads, Libre Franklin for text
+   LAYOUT title + conclusion + key figures on top, full-width pipeline beneath; phone stacks, pipeline scrolls */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4e9e4);--soft:light-dark(#5b4f4a,#c9b8b0);--line:light-dark(#e8c3b8,#45352f);--card:light-dark(#fff3ef,#261c18);--teal:light-dark(#0d7680,#3fb6bf);--claret:light-dark(#990f3d,#e0567f);--ok:light-dark(#2d6a2d,#7fcf7f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;max-width:16ch}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-weight:800;font-size:18px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;max-width:60ch}
+.top{display:grid;gap:28px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px}
+.figs div{border-top:3px solid var(--ink);padding-top:8px}
+.figs b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--soft)}
+.figs .t{border-color:var(--teal)}.figs .c{border-color:var(--claret)}
+.scroll{overflow-x:auto}
+.pipe{min-width:940px;margin-top:28px}
+.pipe svg{width:100%;height:auto;display:block}
+.pipe text{font:600 13px "Libre Franklin",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.pipe .n{font-weight:400;fill:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:8px}
+.rule{border-top:1px solid var(--line)}
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(0,1fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+.num{font-weight:800;font-size:30px;line-height:1;color:var(--soft)}
+.step.a .num{color:var(--teal)}.step.b .num{color:var(--claret)}
+.cfg{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:14px}
+.cfg ul{margin:0;padding-left:18px}
+.why{font-size:15px}
+.q{border-left:3px solid var(--ink);padding-left:12px;margin-top:10px;font-size:15px}
+.q b{display:block}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px;margin:8px 0;overflow-x:auto}
+pre code{border:0;background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;border-bottom:2px solid var(--ink)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.bad{color:var(--claret);font-weight:600}.good{color:var(--ok);font-weight:600}
+.layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.layers div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
+.layers b{font-size:20px;font-weight:800;display:block}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:3em minmax(0,1fr)}.step .why{grid-column:2}.layers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);font-weight:600;flex:none}.step{gap:12px}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Dos fuentes sucias, una tabla limpia: 371 pacientes</h1>
+        <p class="lede">Trabajo final de Procesos ETL (UNRC, 2026). En Pentaho PDI unimos los 320 pacientes con arterias estrechas de un CSV con los 51 del grupo control publicados en una URL. El resultado va a un CSV y a una tabla MySQL, y lo verificamos sumando cada columna contra las fuentes.</p>
+      </div>
+      <div class="figs">
+        <div class="t"><b>320</b><span>pacientes con patología (CSV)</span></div>
+        <div class="c"><b>51</b><span>grupo control (URL)</span></div>
+        <div><b>371</b><span>cargados en CSV y MySQL</span></div>
+      </div>
+    </div>
+    <div class="scroll"><div class="pipe" id="pipe" role="img" aria-label="Diagrama de la transformación: la rama del CSV y la rama de la URL se unen, se ordenan y se copian a dos destinos"></div></div>
+    <p class="note">La transformación completa. Los números en las flechas son las filas que pasan por cada salto, tomadas del log de ejecución.</p>
+  </div>
+</header>
+
+<section class="band rule">
+  <div class="wrap two">
+    <div>
+      <h2>Las fuentes y el destino</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Fuente</th><th>Formato</th><th class="r">Filas</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Fuente"><code>pacientes_patologia.csv</code></td><td data-l="Formato"><code>"nro paciente","Cholesterol","Triglycerides"</code>, numerados del 1 al 320</td><td class="r" data-l="Filas">320</td></tr>
+          <tr><td data-l="Fuente"><code>Scottetal1978_bloodfat_1.dat</code> (URL)</td><td data-l="Formato">Texto plano: 5 líneas <code>#</code> de comentario y dos números por línea, sin encabezado y sin número de paciente</td><td class="r" data-l="Filas">51</td></tr>
+          <tr><td data-l="Fuente">Tabla <code>datos_colesterol_trigliceridos</code></td><td data-l="Formato"><code>nro paciente</code> (PRIMARY KEY), <code>colesterol</code>, <code>trigliceridos</code>, todas <code>int</code></td><td class="r" data-l="Filas">371</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2>Lo "sucio" de la URL</h2>
+      <p>La URL entrega <code>text/plain</code>, no HTML, así que se lee como un archivo de texto. Las 51 líneas de datos vienen en 4 formatos distintos (<code>⇥</code> es un tab):</p>
+      <div class="scroll"><table>
+        <thead><tr><th class="r">Veces</th><th>Formato</th></tr></thead>
+        <tbody>
+          <tr><td class="r">39</td><td><code>195⇥ 348⇥</code></td></tr>
+          <tr><td class="r">9</td><td><code>193⇥ 210</code></td></tr>
+          <tr><td class="r">2</td><td><code>116␣␣87⇥</code></td></tr>
+          <tr><td class="r">1</td><td><code>222␣␣284</code></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap">
+    <h2>Paso a paso, con el porqué de cada decisión</h2>
+    <p>Cada paso tiene la configuración en Spoon y la razón detrás. Las preguntas son las que nos hicimos mientras lo armábamos.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap two">
+    <div>
+      <h2>La regla del layout tiene cuatro capas</h2>
+      <p>Cuando dos flujos entran al mismo paso, Pentaho exige que las filas sean idénticas en estructura. Lo fuimos descubriendo de a una:</p>
+      <div class="layers">
+        <div><b>Nombre</b>Paso 3: <code>Cholesterol</code> no es <code>colesterol</code>.</div>
+        <div><b>Tipo</b>Paso 7: <code>"195"</code> como texto no es el número 195.</div>
+        <div><b>Orden</b>Paso 9: Pentaho lee por posición, no por nombre.</div>
+        <div><b>Almacenamiento</b>Paso 11: "Integer" en bytes no es "Integer" en número.</div>
+      </div>
+    </div>
+    <div>
+      <h2>Las fallas silenciosas fueron el hilo conductor</h2>
+      <p>Un proceso que se cae se arregla esa misma tarde. Uno que carga datos mal y termina "OK" puede alimentar análisis durante meses. Casi todas las decisiones de este trabajo apuntan a evitar las segundas:</p>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Si hubiéramos...</th><th>Resultado sin error visible</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Si hubiéramos...">salteado 5 líneas en vez de filtrar <code>#</code></td><td data-l="Resultado">un comentario nuevo en la fuente se cuela o un paciente se pierde</td></tr>
+          <tr><td data-l="Si hubiéramos...">reemplazado antes del trim</td><td data-l="Resultado"><code>;195;348</code>: colesterol en NULL, valores corridos</td></tr>
+          <tr><td data-l="Si hubiéramos...">unido sin reordenar columnas</td><td data-l="Resultado">el colesterol queda guardado como número de paciente</td></tr>
+          <tr><td data-l="Si hubiéramos...">confiado en que "llega ordenado"</td><td data-l="Resultado">el orden cambia apenas cambian los tiempos de cada rama</td></tr>
+          <tr><td data-l="Si hubiéramos...">elegido Distribuir en vez de Copiar</td><td data-l="Resultado">unas 186 filas al CSV y 185 a la tabla, los dos incompletos</td></tr>
+          <tr><td data-l="Si hubiéramos...">dejado que MySQL convierta texto</td><td data-l="Resultado">sin modo estricto, <code>'abc'</code> se guarda como colesterol 0</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap two">
+    <div>
+      <h2>La verificación cuadra a la unidad</h2>
+      <p>Contar filas no alcanza: si se corre una columna, el conteo sigue dando 371. Las sumas, en cambio, delatan cualquier valor perdido o fuera de lugar.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Columna</th><th class="r">CSV</th><th class="r">URL</th><th class="r">Suma</th><th class="r">MySQL</th></tr></thead>
+        <tbody>
+          <tr><td>Filas</td><td class="r">320</td><td class="r">51</td><td class="r">371</td><td class="r good">371</td></tr>
+          <tr><td>colesterol</td><td class="r">69.181</td><td class="r">9.959</td><td class="r">79.140</td><td class="r good">79.140</td></tr>
+          <tr><td>trigliceridos</td><td class="r">57.393</td><td class="r">7.158</td><td class="r">64.551</td><td class="r good">64.551</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">También: 0 nulos, <code>nro paciente</code> del 1 al 371 sin saltos, y el CSV de salida idéntico a la tabla fila por fila.</p>
+    </div>
+    <div>
+      <h2>Errores reales que aparecieron</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Síntoma</th><th>Causa y arreglo</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Síntoma">Falta <code>nro paciente</code> en la rama CSV</td><td data-l="Causa">Seleccionar valores es una lista blanca: lo que no está en la grilla se descarta. Se volvió a cargar el campo.</td></tr>
+          <tr><td data-l="Síntoma"><code>Long cannot be cast to [B</code> en Ordenar filas, en la fila 321</td><td data-l="Causa">"Conversión perezosa" en el CSV file input guardaba bytes y la otra rama números. Se destildó.</td></tr>
+          <tr><td data-l="Síntoma"><code>The tablename is not defined</code>, y el CSV quedó con 1 fila</td><td data-l="Causa">Faltaba la tabla destino. El error mató todos los pasos, incluido el que escribía el CSV.</td></tr>
+          <tr><td data-l="Síntoma"><code>Duplicate entry '1' for key 'PRIMARY'</code> al correr dos veces</td><td data-l="Causa">Proceso no idempotente. Se activó "Vaciar tabla" en la Salida tabla.</td></tr>
+          <tr><td data-l="Síntoma">La conexión "desaparecía" al guardar</td><td data-l="Causa">Spoon solo guarda conexiones que algún paso usa. Se creó desde la Salida tabla.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band rule">
+  <div class="wrap">
+    <p>Datos: Scott, D., Gotto, A., Cole, J. and Gorry, G. (1978). Plasma lipids as collateral risk factors in coronary artery disease: a study of 371 males with chest pain. <i>Journal of Chronic Diseases</i> 31, 337–345. Herramienta: Pentaho Data Integration 9.4 y MySQL 8.4.</p>
+  </div>
+</footer>
+
+<script>
+{
+const steps=[
+ {n:1,k:'',t:'Reconocer fuentes y destino',cfg:['Leer el enunciado, el CSV, la URL y <code>proyectoEtl.sql</code>','Comparar columnas, tipos y claves'],why:'La tabla destino define a qué forma hay que llevar los datos. Ahí apareció lo clave: <code>nro paciente</code> es PRIMARY KEY, la URL no lo trae y la tabla no tiene columna de grupo.',q:'¿Qué número le damos a los 51 del grupo control?',a:'Del 321 al 371, a continuación del último del CSV. Si empezaran en 1, chocarían con la PRIMARY KEY. Que el grupo quede implícito en un rango es frágil, pero el esquema de la tabla viene dado.'},
+ {n:2,k:'a',t:'CSV file input',cfg:['Archivo: <code>pacientes_patologia.csv</code>','Delimitador <code>,</code> · Encierro <code>"</code> · Con encabezado','Get Fields → los tres campos Integer'],why:'El encierro <code>"</code> le saca las comillas a <code>"1"</code> antes de inferir el tipo, por eso <code>nro paciente</code> sale Integer. Ojo con Decimal <code>,</code> y Grupo <code>.</code>: vienen de la configuración regional y afectan a los decimales.'},
+ {n:3,k:'a',t:'Seleccionar valores: renombrar',cfg:['<code>Cholesterol</code> → <code>colesterol</code>','<code>Triglycerides</code> → <code>trigliceridos</code>','<code>nro paciente</code> sin cambios (¡pero en la grilla!)'],why:'Columnas con distinto nombre son columnas distintas, aunque signifiquen lo mismo. Además, este paso descarta todo campo que no esté listado.',q:'¿Por qué renombrar antes de unir?',a:'Porque al unir, Pentaho exige el mismo layout en las dos ramas.'},
+ {n:4,k:'b',t:'Entrada fichero de texto desde la URL',cfg:['Archivo: la URL del <code>.dat</code>','Separador <code>|</code> (no aparece en el archivo) · sin encierro · sin encabezado','Un solo campo: <code>linea</code>, String'],why:'Leer cada línea entera como texto deja ver la suciedad tal cual llega, y la limpieza se resuelve con pasos explícitos. Resultado: 56 filas = 5 comentarios + 51 pacientes.'},
+ {n:5,k:'b',t:'Filtrar filas: descartar comentarios',cfg:['Condición: <code>linea</code> STARTS WITH <code>#</code>','Verdadero → <code>descartar_comentarios</code> (Dummy)','Falso → <code>datos_de_control</code>, que sigue'],why:'Pasan 51 filas.',q:'¿Por qué no saltear las primeras 5 líneas?',a:'Porque la fuente no es nuestra. Si agregan un comentario, se cuela como dato; si sacan uno, perdemos un paciente sin error. Hay que definir la regla por el contenido, no por la posición.'},
+ {n:6,k:'b',t:'Recortar y unificar el separador',cfg:['Operaciones con cadenas: <code>linea</code>, Trim <b>both</b>, salida vacía','Reemplazar en cadena: RegEx <code>Y</code>, buscar <code>\\s+</code>, reemplazar con <code>;</code>'],why:'El trim saca el whitespace de los bordes (el tab final) sin tocar el medio. <code>\\s+</code> agarra espacios y tabs juntos, así una sola regla cubre los 4 formatos. Todas las filas quedan como <code>195;348</code>.',q:'¿Qué pasa si reemplazás antes del trim?',a:'<code>195⇥ 348⇥</code> queda <code>195;348;</code>, con una tercera columna vacía. Y una línea con espacios al principio daría <code>;195;348</code>: colesterol en NULL y todo corrido, sin ningún error.'},
+ {n:7,k:'b',t:'Partir campos y convertir',cfg:['Campo <code>linea</code>, delimitador <code>;</code>','<code>colesterol</code> Integer · <code>trigliceridos</code> Integer','ID y "Eliminar ID" vacíos: son para datos tipo <code>col=195</code>'],why:'Lo que se corta sigue siendo texto hasta que se declara el tipo. En Spoon, los números se alinean a la derecha y el texto a la izquierda.',q:'Si MySQL convierte solo, ¿por qué declarar Integer acá?',a:'Porque la otra rama trae Integer y al unir los tipos tienen que coincidir. Y porque MySQL sin modo estricto guarda <code>\'abc\'</code> como 0: hay que validar en el ETL.'},
+ {n:8,k:'b',t:'Añadir secuencia',cfg:['Nombre: <code>nro paciente</code> (con espacio)','Empezar en <code>321</code>, incremento <code>1</code>'],why:'Genera la clave que faltaba: 321 a 371. La columna nueva queda al final.'},
+ {n:9,k:'b',t:'Seleccionar valores: reordenar',cfg:['Orden: <code>nro paciente</code>, <code>colesterol</code>, <code>trigliceridos</code>'],why:'Por dentro, cada fila es una lista ordenada de valores. Al unir, Pentaho lee por posición: sin reordenar, el colesterol caería en <code>nro paciente</code>.',q:'¿Qué capa del layout es la más peligrosa?',a:'El orden. Un tipo distinto falla de forma visible; un orden distinto con todo Integer carga datos mal y termina "OK".'},
+ {n:10,k:'',t:'Unir: union_pacientes',cfg:['Un Dummy que recibe las dos ramas'],why:'En PDI no hace falta un paso especial: dos saltos hacia el mismo paso ya son una unión, si el layout coincide. Llegan 371 filas.'},
+ {n:11,k:'',t:'Ordenar filas',cfg:['Campo <code>nro paciente</code>, ascendente','En el CSV file input: <b>destildar "Conversión perezosa"</b>'],why:'Las ramas corren en hilos paralelos y no hay un orden garantizado. Hoy llegan 1…320 y después 321…371 solo porque la rama CSV es más corta. Ordenar es bloqueante: espera todas las filas antes de emitir.',q:'¿Importa el orden?',a:'En la tabla no (no tiene orden; para eso está ORDER BY). En el CSV sí, para quien lo lee. Se ordena porque nadie garantiza el orden, no porque esté desordenado.'},
+ {n:12,k:'',t:'Salida fichero de texto',cfg:['<code>${Internal.Entry.Current.Directory}/pacientes_unificados</code>, extensión <code>csv</code>','Separador <code>,</code> · encierro <code>"</code> · cabecera · UTF-8','Formato <code>0</code> en los tres campos'],why:'Con formato <code>0</code> no aparecen separadores de miles ni decimales de la configuración regional. La ruta relativa al <code>.ktr</code> hace que funcione en cualquier máquina.'},
+ {n:13,k:'',t:'Crear el schema en MySQL',cfg:['<code>mysql -uroot &lt; proyectoEtl.sql</code>'],why:'Crea <code>proyectocursoetl2026</code> y la tabla. Hay tres nombres parecidos: el archivo <code>proyectoEtl.sql</code>, la base <code>proyectocursoetl2026</code> y la conexión <code>conexionMySQLProyectoETL</code>.'},
+ {n:14,k:'',t:'Conexión conexionMySQLProyectoETL',cfg:['MySQL · Native · <code>127.0.0.1:3306</code> · base <code>proyectocursoetl2026</code>','Opciones: <code>useSSL=false</code>, <code>allowPublicKeyRetrieval=true</code>, <code>rewriteBatchedStatements=true</code>'],why:'La última opción agrupa los INSERT en lotes (commit=1000) y hace la carga unas 5 veces más rápida. Conviene crearla desde la Salida tabla: Spoon no guarda en el .ktr las conexiones que ningún paso usa.'},
+ {n:15,k:'',t:'Salida tabla',cfg:['Desde Ordenar filas, elegir <b>Copiar</b>','Tabla <code>datos_colesterol_trigliceridos</code>','<b>Vaciar tabla</b> tildado'],why:'El log muestra <code>LE=371, ES=742</code>: cada fila sale a los dos destinos. "Vaciar tabla" hace al proceso idempotente: correrlo una o diez veces deja el mismo resultado.',q:'¿Qué pasa si se ejecuta dos veces?',a:'Sin vaciar: <code>Duplicate entry \'1\' for key \'PRIMARY\'</code>. Como cada corrida trae el total de los datos, vaciar y recargar es más simple que Insertar/Actualizar.'}
+];
+document.getElementById('steps').innerHTML=steps.map(s=>`<article class="step ${s.k}"><div class="num">${s.n}</div><div><h3>${s.t}</h3><div class="cfg"><ul>${s.cfg.map(c=>`<li>${c}</li>`).join('')}</ul></div></div><div class="why"><p>${s.why}</p>${s.q?`<div class="q"><b>${s.q}</b>${s.a}</div>`:''}</div></article>`).join('');
+
+const N=[
+ {id:'csv',x:70,y:60,l:'CSV file input',c:'teal'},
+ {id:'sel1',x:250,y:60,l:'Renombrar',c:'teal'},
+ {id:'txt',x:70,y:230,l:'Texto desde URL',c:'claret'},
+ {id:'fil',x:200,y:230,l:'Filtrar #',c:'claret'},
+ {id:'dum',x:200,y:320,l:'Descartar',c:'soft'},
+ {id:'trim',x:320,y:230,l:'Trim',c:'claret'},
+ {id:'rep',x:430,y:230,l:'\\s+ → ;',c:'claret'},
+ {id:'spl',x:540,y:230,l:'Partir',c:'claret'},
+ {id:'seq',x:650,y:230,l:'321…371',c:'claret'},
+ {id:'sel2',x:760,y:230,l:'Reordenar',c:'claret'},
+ {id:'uni',x:640,y:60,l:'Unir',c:'ink'},
+ {id:'srt',x:760,y:60,l:'Ordenar',c:'ink'},
+ {id:'ocsv',x:920,y:30,l:'CSV',c:'ink'},
+ {id:'osql',x:920,y:120,l:'MySQL',c:'ink'}
+];
+const E=[['csv','sel1',320],['sel1','uni',320],['txt','fil',56],['fil','dum',5],['fil','trim',51],['trim','rep',51],['rep','spl',51],['spl','seq',51],['seq','sel2',51],['sel2','uni',51],['uni','srt',371],['srt','ocsv',371],['srt','osql',371]];
+const P=Object.fromEntries(N.map(n=>[n.id,n]));
+const col=c=>`var(--${c==='ink'?'ink':c==='soft'?'soft':c})`;
+const r=16;
+const edge=([a,b,v])=>{const A=P[a],B=P[b];const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);const ux=dx/d,uy=dy/d;const x1=A.x+ux*r,y1=A.y+uy*r,x2=B.x-ux*(r+6),y2=B.y-uy*(r+6);const mx=(x1+x2)/2,my=(y1+y2)/2;const c=col(B.c==='ink'?A.c:B.c);const w=Math.max(1.5,Math.min(7,v/60));return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#ar)" opacity=".85"/><text x="${mx+(Math.abs(dy)>Math.abs(dx)?10:0)}" y="${my-8}" text-anchor="${Math.abs(dy)>Math.abs(dx)?'start':'middle'}" class="n">${v}</text>`};
+const node=n=>`<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${col(n.c)}"/><text x="${n.x}" y="${n.y+r+18}" text-anchor="middle">${n.l}</text>`;
+const lane=(y,t,c)=>`<text x="10" y="${y}" class="n" style="fill:${col(c)};font-weight:600">${t}</text>`;
+document.getElementById('pipe').innerHTML=`<svg viewBox="0 0 1000 370" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>${lane(18,'Rama CSV: 320 pacientes con patología','teal')}${lane(188,'Rama URL: 51 pacientes control','claret')}${E.map(edge).join('')}${N.map(node).join('')}<text x="840" y="190" class="n" text-anchor="middle">Copiar: 742 = 371 × 2</text></svg>`;
+}
+</script>
